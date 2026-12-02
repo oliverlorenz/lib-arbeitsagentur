@@ -356,3 +356,24 @@ const termine = MeineBaTermineService.createInstance(authenticatedAxios, termine
 
 const upcoming = await termine.listTermine(true);
 ```
+
+### Meine BA Antragsübersicht
+
+Reads the status of submitted applications/requests and required user actions. Distinct from the
+local case-file `ApplicationService` (#4): this reads Meine BA's own Antragsübersicht, not the
+caller's own records. As with #20-#23, the endpoint paths are undocumented and not hardcoded here —
+you supply a verified `MeineBaAntraegeConfig`.
+
+```typescript
+import { MeineBaAntraegeService } from '@oliverlorenz/lib-arbeitsagentur';
+import axios from 'axios';
+
+const authenticatedAxios = axios.create({
+  headers: { Authorization: `Bearer ${tokens.accessToken}` },
+});
+const antraege = MeineBaAntraegeService.createInstance(authenticatedAxios, antraegeConfig);
+
+const summaries = await antraege.listAntraege(10);
+const detail = await antraege.getAntragOrFail(summaries[0].aueVersion, summaries[0].vorgangsId);
+// detail.requiredActions, detail.documents
+```
