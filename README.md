@@ -87,6 +87,22 @@ let profile: Profile = { name: 'Max Mustermann', benefitType: 'ALG1' };
 profile = ProfileService.applyUpdate(profile, { bundesland: 'BERLIN' });
 ```
 
+### Case file: applications
+
+```typescript
+import { ApplicationService } from '@oliverlorenz/lib-arbeitsagentur';
+import type { Application } from '@oliverlorenz/lib-arbeitsagentur';
+
+let applications: Application[] = [];
+applications.push(ApplicationService.create({ source: 'jobboerse', status: 'beworben' }));
+
+const recentlyRejected = ApplicationService.filter(applications, { status: 'abgelehnt', limit: 10 });
+```
+
+You keep the `Application[]` array; `create` generates `id`/`createdAt`, `filter` filters by
+`source`/`status`/`since`/`until` and sorts newest first, and `applyUpdate` merges a patch the same way
+`ProfileService.applyUpdate` does.
+
 No case-file domain stores anything: you keep the `Profile` wherever you like (a file, a database, memory)
 and pass it through `applyUpdate` to get the next version back. `applyUpdate` is a plain merge — set a
 field to `undefined` in the patch to clear it.
