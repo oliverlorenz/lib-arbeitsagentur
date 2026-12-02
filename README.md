@@ -76,3 +76,17 @@ A query made of only digits is sent as a postcode; anything else is sent as a fr
 search. `kind` values (e.g. `'Arbeitsagenturen'`, `'Jobcenter'`, `'Familienkassen'`) come straight from the
 live API — there's no documented enum to validate them against, so `kinds` filters by exact string match
 on whatever the API returns.
+
+### Case file: profile
+
+```typescript
+import { ProfileService } from '@oliverlorenz/lib-arbeitsagentur';
+import type { Profile } from '@oliverlorenz/lib-arbeitsagentur';
+
+let profile: Profile = { name: 'Max Mustermann', benefitType: 'ALG1' };
+profile = ProfileService.applyUpdate(profile, { bundesland: 'BERLIN' });
+```
+
+No case-file domain stores anything: you keep the `Profile` wherever you like (a file, a database, memory)
+and pass it through `applyUpdate` to get the next version back. `applyUpdate` is a plain merge — set a
+field to `undefined` in the patch to clear it.
