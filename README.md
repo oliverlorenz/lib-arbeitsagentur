@@ -357,6 +357,26 @@ const termine = MeineBaTermineService.createInstance(authenticatedAxios, termine
 const upcoming = await termine.listTermine(true);
 ```
 
+### Meine BA Verlauf
+
+Reads the account history (applications, letters, decisions, documents) and one history entry's
+document links. As with #20-#22, the endpoint paths are undocumented and not hardcoded here — you
+supply a verified `MeineBaVerlaufConfig`.
+
+```typescript
+import { MeineBaVerlaufService } from '@oliverlorenz/lib-arbeitsagentur';
+import axios from 'axios';
+
+const authenticatedAxios = axios.create({
+  headers: { Authorization: `Bearer ${tokens.accessToken}` },
+});
+const verlauf = MeineBaVerlaufService.createInstance(authenticatedAxios, verlaufConfig);
+
+const entries = await verlauf.listVerlauf({ limit: 20, search: 'Bescheid' });
+const detail = await verlauf.getVerlaufEintragOrFail(entries[0].id);
+// detail.documents — document links for this entry
+```
+
 ### Meine BA Antragsübersicht
 
 Reads the status of submitted applications/requests and required user actions. Distinct from the
