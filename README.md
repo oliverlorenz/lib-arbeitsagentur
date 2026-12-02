@@ -124,6 +124,23 @@ appointments = appointments.map((a) =>
 with `upcomingOnly`, drops appointments whose `startsAt` is in the past. There's no delete — only status
 updates (`attended`/`cancelled`/`rescheduled`/`missed`), matching the original tool's behaviour.
 
+### Case file: tasks
+
+```typescript
+import { TaskService } from '@oliverlorenz/lib-arbeitsagentur';
+import type { Task } from '@oliverlorenz/lib-arbeitsagentur';
+
+let tasks: Task[] = [];
+tasks.push(TaskService.create({ title: 'Lebenslauf aktualisieren', due: '2026-02-01' }));
+
+const open = TaskService.filter(tasks);
+tasks = tasks.map((t) => (t.id === open[0]?.id ? TaskService.complete(t) : t));
+```
+
+`filter` excludes done tasks unless `includeDone` is set, and sorts by `due` date (tasks without a `due`
+sort last). `complete` defaults `doneOn` to today's date and keeps the task's existing `notes` unless you
+pass new ones. There's no delete or other update — only completing a task, matching the original tool.
+
 No case-file domain stores anything: you keep the `Profile` wherever you like (a file, a database, memory)
 and pass it through `applyUpdate` to get the next version back. `applyUpdate` is a plain merge — set a
 field to `undefined` in the patch to clear it.
