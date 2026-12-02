@@ -43,9 +43,7 @@
   "keywords": [
     "arbeitsagentur",
     "bundesagentur-fuer-arbeit",
-    "jobboerse",
-    "mcp",
-    "model-context-protocol"
+    "jobboerse"
   ],
   "author": "",
   "license": "MIT",
@@ -53,7 +51,7 @@
     "url": "https://github.com/oliverlorenz/lib-arbeitsagentur/issues"
   },
   "homepage": "https://github.com/oliverlorenz/lib-arbeitsagentur#readme",
-  "description": "TypeScript library for the German Bundesagentur für Arbeit (Jobbörse, KURSNET, BERUFENET, Entgeltatlas, Dienststellen, Meine BA) — intended to be wrapped as an MCP server.",
+  "description": "TypeScript library for the German Bundesagentur für Arbeit (Jobbörse, KURSNET, BERUFENET, Entgeltatlas, Dienststellen, Meine BA).",
   "engines": {
     "node": ">=22.0.0"
   },

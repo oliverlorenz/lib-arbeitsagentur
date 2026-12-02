@@ -1,10 +1,9 @@
 # lib-arbeitsagentur
 
 TypeScript library for the German Bundesagentur für Arbeit (Jobbörse, KURSNET,
-BERUFENET, Entgeltatlas, Dienststellen, Meine BA). Meant to be wrapped as an
-MCP server so an AI assistant can search jobs/courses/professions, manage a
-local case file (applications, appointments, correspondence), calculate legal
-deadlines, and draft letters.
+BERUFENET, Entgeltatlas, Dienststellen, Meine BA). Lets consumers search
+jobs/courses/professions, manage a local case file (applications,
+appointments, correspondence), calculate legal deadlines, and draft letters.
 
 This is an independent reimplementation based on the publicly documented tool
 list of [slopinger/arbeitsagentur-mcp](https://github.com/slopinger/arbeitsagentur-mcp)
