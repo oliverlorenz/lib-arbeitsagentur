@@ -214,3 +214,28 @@ deadlines" above) whenever `kind === 'bescheid'` and `direction === 'eingehend'`
 combination leaves it `undefined`. Pass `receivedOn`/`delivery`/`state` through on the input to refine
 that calculation. `filter` sorts newest first by `date`; `applyUpdate` is a plain merge — there's no
 delete, matching the original tool's behaviour.
+
+### Case file: overview & proof of applications
+
+```typescript
+import { CaseFileOverviewService } from '@oliverlorenz/lib-arbeitsagentur';
+
+const overview = CaseFileOverviewService.buildOverview(
+  { applications, appointments, tasks, correspondence },
+  14, // horizonDays, defaults to 14
+);
+// overview.alerts, .upcomingAppointments, .openDeadlines, .applicationCount
+
+const proof = CaseFileOverviewService.formatProofOfApplications(
+  applications,
+  '2026-01-01',
+  '2026-12-31',
+  'markdown', // or 'csv'
+);
+```
+
+Both functions are read-only aggregations over data you already hold — there's no file writing or
+storage here; you decide what to do with the returned `Overview` object or proof-of-applications
+string (the original tool wrote `proof_of_applications` directly to a file, a pure library just
+returns the content). `delete_entry` from the original tool list has no equivalent: there's nothing
+for a storage-less library to delete, so just remove the entry from your own collection.
