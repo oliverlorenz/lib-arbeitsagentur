@@ -303,3 +303,38 @@ const tokens = await auth.exchangeCodeForTokens('postfach', redirectUrl, codeVer
 no session state. `exchangeCodeForTokens` reads the `code` query parameter off your redirect URL and
 exchanges it for tokens; it throws if that parameter is missing (e.g. the user cancelled the login).
 There's no `logout`/`status`: with no stored state to log out of, just discard the tokens yourself.
+
+### Meine BA Postfach
+
+> **Important:** `sendMessage` requires `confirm: true` to actually send — without it, it only
+> returns a preview, never calls the send endpoint. This is a deliberate, explicit safeguard, kept
+> distinct from `CorrespondenceService.create` (#16): one sends a real message, the other just
+> records a note in your own case file. As with #20, the endpoint paths are undocumented and not
+> hardcoded here — you supply a verified `MeineBaPostfachConfig`.
+
+```typescript
+import { MeineBaPostfachService } from '@oliverlorenz/lib-arbeitsagentur';
+import axios from 'axios';
+
+const authenticatedAxios = axios.create({
+  headers: { Authorization: `Bearer ${tokens.accessToken}` },
+});
+const postfach = MeineBaPostfachService.createInstance(authenticatedAxios, postfachConfig);
+
+const messages = await postfach.listMessages('erhalten');
+const detail = await postfach.readMessageOrFail(messages[0].id);
+await postfach.downloadAttachment(detail.id, detail.attachments[0].id, './bescheid.pdf');
+
+const recipients = await postfach.getRecipients();
+const preview = await postfach.sendMessage({
+  recipientId: recipients[0].id,
+  topic: 'Allgemein',
+  subject: 'Rückfrage',
+  text: 'Ich habe eine Rückfrage zu meiner letzten Zahlung.',
+  confirm: false, // preview only
+});
+```
+
+`downloadAttachment` writes the file with permission mode `0600` (owner read/write only), matching the
+original tool's behaviour. There's no `logout`/`status` equivalent here either — the authenticated
+`axios` instance and its tokens are entirely yours to manage.
