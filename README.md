@@ -398,6 +398,24 @@ const detail = await antraege.getAntragOrFail(summaries[0].aueVersion, summaries
 // detail.requiredActions, detail.documents
 ```
 
+### Meine BA Leistungen
+
+Reads granted benefits and payments from Meine BA. As with #20-#24, the endpoint is undocumented and
+not hardcoded here — you supply a verified `MeineBaLeistungenConfig`.
+
+```typescript
+import { MeineBaLeistungenService } from '@oliverlorenz/lib-arbeitsagentur';
+import axios from 'axios';
+
+const authenticatedAxios = axios.create({
+  headers: { Authorization: `Bearer ${tokens.accessToken}` },
+});
+const leistungen = MeineBaLeistungenService.createInstance(authenticatedAxios, leistungenConfig);
+
+const result = await leistungen.getLeistungenOrFail();
+// result.grants, result.payments
+```
+
 ### Meine BA gespeicherte Suchen
 
 Reads saved Jobsuche searches (Suchaufträge) with their e-mail alert settings. As with the other
