@@ -239,3 +239,33 @@ storage here; you decide what to do with the returned `Overview` object or proof
 string (the original tool wrote `proof_of_applications` directly to a file, a pure library just
 returns the content). `delete_entry` from the original tool list has no equivalent: there's nothing
 for a storage-less library to delete, so just remove the entry from your own collection.
+
+### Letter drafting
+
+> **Disclaimer: general information, not legal advice.** The paragraph references below (§ 25 SGB X,
+> § 44 SGB X, § 60 SGB I, Art. 15 DSGVO) were checked against current sources before implementation,
+> but the generated text is a plain draft, not a reviewed legal document — read it over, adjust it and
+> sign it yourself before sending.
+
+```typescript
+import { LetterDraftingService } from '@oliverlorenz/lib-arbeitsagentur';
+
+const letter = LetterDraftingService.draft(
+  'widerspruch',
+  { decisionDate: '2026-04-01', decisionSubject: 'Bewilligungsbescheid ALG I' },
+  profile, // optional Profile, for sender name/address/Kundennummer
+);
+```
+
+`draft(kind, params, profile?)` returns a plain-text letter for one of 10 kinds: `widerspruch`,
+`akteneinsicht`, `ueberpruefungsantrag`, `veraenderungsmitteilung`, `terminabsage`,
+`arbeitsunfaehigkeit`, `rueckmeldung_vermittlungsvorschlag`, `bildungsgutschein`, `ortsabwesenheit`,
+`freitext` — each with its own typed params (see `LetterParamsFor<kind>`), plus common optional
+`recipient`/`reference`/`date`/`place`/`attachments`. Nothing is sent or stored: review, sign and send
+it yourself, and if you want it recorded, pass the result into `CorrespondenceService.create` from
+"Case file: correspondence" yourself (the original tool's `log` auto-record param has no equivalent
+here, since this library holds no correspondence list to append to).
+
+A `widerspruch` without `reasons` automatically requests Akteneinsicht (§ 25 SGB X) instead, since a
+timely-but-unreasoned Widerspruch followed by the full reasoning after reviewing the file is a common,
+legitimate strategy.
