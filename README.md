@@ -338,3 +338,21 @@ const preview = await postfach.sendMessage({
 `downloadAttachment` writes the file with permission mode `0600` (owner read/write only), matching the
 original tool's behaviour. There's no `logout`/`status` equivalent here either — the authenticated
 `axios` instance and its tokens are entirely yours to manage.
+
+### Meine BA Termine
+
+Reads appointments actually booked in Meine BA (distinct from `AppointmentService`, #11, which tracks
+appointments in your own case file, not what Meine BA itself has on record). As with #20, the
+endpoint path is undocumented and not hardcoded here — you supply a verified `MeineBaTermineConfig`.
+
+```typescript
+import { MeineBaTermineService } from '@oliverlorenz/lib-arbeitsagentur';
+import axios from 'axios';
+
+const authenticatedAxios = axios.create({
+  headers: { Authorization: `Bearer ${tokens.accessToken}` },
+});
+const termine = MeineBaTermineService.createInstance(authenticatedAxios, termineConfig);
+
+const upcoming = await termine.listTermine(true);
+```
