@@ -42,3 +42,20 @@ const jobSearch = JobSearchService.createInstance(axios.create());
 const results = await jobSearch.searchJobsOrFail({ what: 'Entwickler', where: 'Berlin', radiusKm: 25 });
 const details = await jobSearch.getJobOrFail(results.results[0].referenceNumber);
 ```
+
+### Profession search (BERUFENET)
+
+```typescript
+import axios from 'axios';
+import { ProfessionService } from '@oliverlorenz/lib-arbeitsagentur';
+
+const professions = ProfessionService.createInstance(axios.create());
+
+const matches = await professions.searchProfessionsOrFail('Informatiker');
+const profile = await professions.getProfessionOrFail(String(matches[0].id), ['b10-0', 'b30-0', 'b50-0']);
+```
+
+> Entgeltatlas salary lookups (`get_salaries` in the original tool) are not implemented: the published
+> OAuth2 client-credentials test credentials, and the simpler `X-API-Key` fallback, both return `403` on
+> the live API as of this writing. See [#10](https://github.com/oliverlorenz/lib-arbeitsagentur/issues/10)
+> for the current status.
