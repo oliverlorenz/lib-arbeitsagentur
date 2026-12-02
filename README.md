@@ -416,6 +416,29 @@ const result = await leistungen.getLeistungenOrFail();
 // result.grants, result.payments
 ```
 
+### Meine BA Merkliste (job watch list)
+
+Reads and manages the Jobsuche watch list, including per-job notes and application status. As with
+the other Meine BA domains (#20-#25), the endpoint paths are undocumented and not hardcoded here —
+you supply a verified `MeineBaMerklisteConfig`.
+
+```typescript
+import { MeineBaMerklisteService } from '@oliverlorenz/lib-arbeitsagentur';
+import axios from 'axios';
+
+const authenticatedAxios = axios.create({
+  headers: { Authorization: `Bearer ${tokens.accessToken}` },
+});
+const merkliste = MeineBaMerklisteService.createInstance(authenticatedAxios, merklisteConfig);
+
+const entries = await merkliste.getMerkliste();
+await merkliste.setMerkliste('10000-1234567890-S', 'Klingt interessant.', 'BEWORBEN');
+await merkliste.removeFromMerkliste('10000-1234567890-S');
+```
+
+Removing an entry drops its note and status along with it — there is no separate "clear the note"
+operation.
+
 ### Meine BA gespeicherte Suchen
 
 Reads saved Jobsuche searches (Suchaufträge) with their e-mail alert settings. As with the other

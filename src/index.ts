@@ -8,6 +8,7 @@ export * from './meineba-antraege/index.js';
 export * from './meineba-auth/index.js';
 export * from './meineba-gespeicherte-suchen/index.js';
 export * from './meineba-leistungen/index.js';
+export * from './meineba-merkliste/index.js';
 export * from './meineba-postfach/index.js';
 export * from './meineba-termine/index.js';
 export * from './meineba-verlauf/index.js';
