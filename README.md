@@ -189,3 +189,28 @@ What's explicitly **not** fully verified or computed — treat as `TODO`:
   ("no later than the first day of unemployment"); exact mechanics are unverified.
 - `rules` only covers a handful of curated topics (`meldepflicht`, `eigenbemuehungen`, `sperrzeit`) and
   returns `undefined` for anything else, rather than generating legal text for an arbitrary topic.
+
+### Case file: correspondence
+
+```typescript
+import { CorrespondenceService } from '@oliverlorenz/lib-arbeitsagentur';
+import type { CorrespondenceEntry } from '@oliverlorenz/lib-arbeitsagentur';
+
+let correspondence: CorrespondenceEntry[] = [];
+correspondence.push(
+  CorrespondenceService.create({
+    date: '2026-04-01',
+    direction: 'eingehend',
+    kind: 'bescheid',
+    subject: 'Bewilligungsbescheid ALG I',
+  }),
+);
+
+const recent = CorrespondenceService.filter(correspondence); // newest first
+```
+
+`create` auto-computes `objectionDeadline` (via `DeadlineService.objectionDeadline`, see "Legal
+deadlines" above) whenever `kind === 'bescheid'` and `direction === 'eingehend'` — any other
+combination leaves it `undefined`. Pass `receivedOn`/`delivery`/`state` through on the input to refine
+that calculation. `filter` sorts newest first by `date`; `applyUpdate` is a plain merge — there's no
+delete, matching the original tool's behaviour.
