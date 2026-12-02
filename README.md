@@ -27,6 +27,18 @@ npm install @oliverlorenz/lib-arbeitsagentur
 
 This package is ESM-only. Use `import`, not `require`.
 
+Every domain is stateless: you bring your own `axios` instance (or your own
+data, for domains with no API), and get plain data back. Nothing is cached
+or persisted by this library.
+
+### Job search (Jobbörse)
+
 ```typescript
-import {} from '@oliverlorenz/lib-arbeitsagentur';
+import axios from 'axios';
+import { JobSearchService } from '@oliverlorenz/lib-arbeitsagentur';
+
+const jobSearch = JobSearchService.createInstance(axios.create());
+
+const results = await jobSearch.searchJobsOrFail({ what: 'Entwickler', where: 'Berlin', radiusKm: 25 });
+const details = await jobSearch.getJobOrFail(results.results[0].referenceNumber);
 ```
