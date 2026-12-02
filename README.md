@@ -59,3 +59,20 @@ const profile = await professions.getProfessionOrFail(String(matches[0].id), ['b
 > OAuth2 client-credentials test credentials, and the simpler `X-API-Key` fallback, both return `403` on
 > the live API as of this writing. See [#10](https://github.com/oliverlorenz/lib-arbeitsagentur/issues/10)
 > for the current status.
+
+### Office finder (Dienststellenfinder)
+
+```typescript
+import axios from 'axios';
+import { OfficeFinderService } from '@oliverlorenz/lib-arbeitsagentur';
+
+const offices = OfficeFinderService.createInstance(axios.create());
+
+const nearby = await offices.findOfficesOrFail('26122');
+const jobcenters = await offices.findOfficesOrFail('Berlin', ['Jobcenter']);
+```
+
+A query made of only digits is sent as a postcode; anything else is sent as a free-text location/name
+search. `kind` values (e.g. `'Arbeitsagenturen'`, `'Jobcenter'`, `'Familienkassen'`) come straight from the
+live API — there's no documented enum to validate them against, so `kinds` filters by exact string match
+on whatever the API returns.
