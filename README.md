@@ -269,3 +269,37 @@ here, since this library holds no correspondence list to append to).
 A `widerspruch` without `reasons` automatically requests Akteneinsicht (§ 25 SGB X) instead, since a
 timely-but-unreasoned Widerspruch followed by the full reasoning after reviewing the file is a common,
 legitimate strategy.
+
+### Meine BA authentication
+
+> **Important:** `postfach`/`termine`/`verlauf`/`antraege`/`leistungen`/`jobsuche` are **undocumented,
+> reverse-engineered-from-JS endpoints** — each is its own OIDC client. This library does not hardcode
+> or guess their authorize/token URLs or client IDs (see #20); you supply verified `MeineBaOidcConfig`
+> values yourself, the same way you supply your own `axios` instance elsewhere in this library.
+
+```typescript
+import { MeineBaAuthService } from '@oliverlorenz/lib-arbeitsagentur';
+import axios from 'axios';
+
+const auth = MeineBaAuthService.createInstance(axios, {
+  postfach: {
+    authorizationEndpoint: '...', // verified yourself, not provided by this library
+    tokenEndpoint: '...',
+    clientId: '...',
+    redirectUri: 'https://your-app.example/callback',
+  },
+  // ...termine, verlauf, antraege, leistungen, jobsuche
+});
+
+const { url, codeVerifier, state } = await auth.buildLoginUrl('postfach');
+// open `url` in a browser; the user logs in and is redirected back with ?code=...&state=...
+
+const tokens = await auth.exchangeCodeForTokens('postfach', redirectUrl, codeVerifier);
+// tokens.accessToken, .refreshToken, .expiresAt — you decide how/where to store them
+```
+
+`buildLoginUrl` generates a fresh PKCE `codeVerifier`/`code_challenge` pair (S256) and a random
+`state` on every call — store both yourself until the redirect comes back, since this library holds
+no session state. `exchangeCodeForTokens` reads the `code` query parameter off your redirect URL and
+exchanges it for tokens; it throws if that parameter is missing (e.g. the user cancelled the login).
+There's no `logout`/`status`: with no stored state to log out of, just discard the tokens yourself.
