@@ -144,3 +144,48 @@ pass new ones. There's no delete or other update — only completing a task, mat
 No case-file domain stores anything: you keep the `Profile` wherever you like (a file, a database, memory)
 and pass it through `applyUpdate` to get the next version back. `applyUpdate` is a plain merge — set a
 field to `undefined` in the patch to clear it.
+
+### Legal deadlines
+
+> **Disclaimer: general information, not legal advice.** The date math below is a best-effort
+> implementation of generally-documented SGB/SGG rules and is **not** a substitute for checking the
+> current statute text or consulting a lawyer/Sozialberatung. Several pieces are explicitly simplified or
+> left as `TODO`s — see the notes below and each function's return value (`note`/`reasoning` fields).
+
+```typescript
+import { DeadlineService, PublicHolidayService } from '@oliverlorenz/lib-arbeitsagentur';
+
+PublicHolidayService.getHolidays(2026, 'BY'); // Holiday[] for Bavaria
+
+DeadlineService.calculateDeadline({ start: '2026-06-01', days: 7 }); // rolls off weekends/holidays
+
+const objection = DeadlineService.objectionDeadline({ letterDate: '2026-04-01', state: 'BY' });
+// objection.reasoning explains every step (Zugangsvermutung, Fristlänge, any roll-forward)
+
+DeadlineService.registrationDeadlines({ learnedOn: '2026-11-01', employmentEnd: '2026-12-01' });
+
+DeadlineService.unemploymentBenefitDuration({ age: 55, monthsInsuredLast5Years: 30 });
+// .note flags that the 50+ age-based extension (§ 147 Abs. 2 SGB III) is NOT computed here
+
+DeadlineService.rules('meldepflicht'); // only a few curated topics; undefined for anything else
+```
+
+What's implemented with reasonable confidence (mechanical date math, verified against current sources):
+
+- `PublicHolidayService`: all 9 nationwide holidays plus the common state-specific ones, computed (Easter
+  via the Gauss algorithm), not hardcoded per year.
+- `calculateDeadline`: adds days/weeks/months to a start date, rolling the result forward over
+  weekends/holidays (§ 26 SGB X).
+- `objectionDeadline`: the 4-day Zugangsvermutung for postal delivery (§ 37 Abs. 2 SGB X, in force since
+  01.01.2025 — it was 3 days before that) plus the one-month Widerspruchsfrist (§ 84 SGG).
+- `registrationDeadlines`: the § 38 SGB III job-seeker-registration split (3 months before the job ends,
+  or 3 days after learning about it if less notice than that).
+
+What's explicitly **not** fully verified or computed — treat as `TODO`:
+
+- `unemploymentBenefitDuration` only implements the base (under-50) duration table from § 147 SGB III; the
+  age-based extensions for 50+/55+/58+ are not computed (the return value says so via `note`).
+- `registrationDeadlines`'s `unemploymentRegistrationDeadline` (§ 141 SGB III) is only the headline rule
+  ("no later than the first day of unemployment"); exact mechanics are unverified.
+- `rules` only covers a handful of curated topics (`meldepflicht`, `eigenbemuehungen`, `sperrzeit`) and
+  returns `undefined` for anything else, rather than generating legal text for an arbitrary topic.
