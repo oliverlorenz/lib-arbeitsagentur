@@ -2,7 +2,6 @@
 
 TypeScript library template. Published as `@oliverlorenz/lib-arbeitsagentur` to the GitHub npm registry.
 
-
 ## Commands
 
 ```bash
