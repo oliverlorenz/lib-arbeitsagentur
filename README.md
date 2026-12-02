@@ -377,3 +377,24 @@ const summaries = await antraege.listAntraege(10);
 const detail = await antraege.getAntragOrFail(summaries[0].aueVersion, summaries[0].vorgangsId);
 // detail.requiredActions, detail.documents
 ```
+
+### Meine BA gespeicherte Suchen
+
+Reads saved Jobsuche searches (Suchaufträge) with their e-mail alert settings. As with the other
+Meine BA domains (#20-#26), the endpoint is undocumented and not hardcoded here — you supply a
+verified `MeineBaGespeicherteSuchenConfig`.
+
+```typescript
+import { MeineBaGespeicherteSuchenService } from '@oliverlorenz/lib-arbeitsagentur';
+import axios from 'axios';
+
+const authenticatedAxios = axios.create({
+  headers: { Authorization: `Bearer ${tokens.accessToken}` },
+});
+const suchen = MeineBaGespeicherteSuchenService.createInstance(
+  authenticatedAxios,
+  gespeicherteSuchenConfig,
+);
+
+const saved = await suchen.getGespeicherteSuchen();
+```
