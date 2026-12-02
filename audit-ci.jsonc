@@ -12,6 +12,30 @@
     // remove these once it no longer resolves a vulnerable `npm`. See #118.
     "GHSA-mh99-v99m-4gvg", // brace-expansion DoS, via npm@11.19.0 > minimatch
     "GHSA-rgw5-rvv9-x895", // brace-expansion DoS, via npm@11.19.0 > minimatch
-    "GHSA-mwp4-54f8-5fhr" // ip-address SSRF bypass, via npm@11.19.0 > make-fetch-happen
+    "GHSA-mwp4-54f8-5fhr", // ip-address SSRF bypass, via npm@11.19.0 > make-fetch-happen
+
+    // tar, bundled inside the same `npm` package as above (npm@11.21.3, via
+    // @semantic-release/npm > npm > libnpmdiff/node-gyp/pacote > tar@7.5.22).
+    // Same unfixable-from-here situation: npm bundles its own node_modules,
+    // so overrides can't reach it; a patched tar needs npm >= some future
+    // version that vendors tar@8.0.2+, via a @semantic-release/npm bump.
+    // Dev-only (release/publish time), not part of the published package.
+    "GHSA-25mm-r35j-6hgm",
+    "GHSA-3wwj-8j6r-q339",
+    "GHSA-4pf9-5fpx-xmr6",
+    "GHSA-6wwr-g865-f46r",
+    "GHSA-72fp-85cc-g945",
+    "GHSA-7c32-79xj-j3jp",
+    "GHSA-98v3-7xjr-fg83",
+    "GHSA-ffhw-4r4q-5cwv",
+    "GHSA-gvrf-jx37-rjv5",
+    "GHSA-hqgx-p3r3-2cfg",
+    "GHSA-jmj2-9c5q-vw73",
+    "GHSA-mhqm-9wj8-w7r4",
+    "GHSA-mpg7-vg3p-wc3m",
+    "GHSA-ph3c-p786-j4rp",
+    "GHSA-qv2w-fc3h-pm27",
+    "GHSA-rgjp-p5j7-w36x",
+    "GHSA-wpwg-r92p-fjjh"
   ]
 }
