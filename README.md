@@ -103,6 +103,27 @@ You keep the `Application[]` array; `create` generates `id`/`createdAt`, `filter
 `source`/`status`/`since`/`until` and sorts newest first, and `applyUpdate` merges a patch the same way
 `ProfileService.applyUpdate` does.
 
+### Case file: appointments
+
+```typescript
+import { AppointmentService } from '@oliverlorenz/lib-arbeitsagentur';
+import type { Appointment } from '@oliverlorenz/lib-arbeitsagentur';
+
+let appointments: Appointment[] = [];
+appointments.push(
+  AppointmentService.create({ kind: 'Meldetermin', startsAt: '2026-01-15T09:00:00.000Z' }),
+);
+
+const upcoming = AppointmentService.filter(appointments, { upcomingOnly: true });
+appointments = appointments.map((a) =>
+  a.id === upcoming[0]?.id ? AppointmentService.applyUpdate(a, { status: 'attended' }) : a,
+);
+```
+
+`create` defaults `status` to `'planned'`; `filter` always sorts chronologically (soonest first) and,
+with `upcomingOnly`, drops appointments whose `startsAt` is in the past. There's no delete — only status
+updates (`attended`/`cancelled`/`rescheduled`/`missed`), matching the original tool's behaviour.
+
 No case-file domain stores anything: you keep the `Profile` wherever you like (a file, a database, memory)
 and pass it through `applyUpdate` to get the next version back. `applyUpdate` is a plain merge — set a
 field to `undefined` in the patch to clear it.
